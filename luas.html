@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penghitung Luas (UTM) — Geoportal IGT-PR</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a href="index.html" class="brand-mark" title="Kembali ke beranda Utilitas SHP">
+          <span class="brand-square" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+          Penghitung Luas
+        </a>
+        <span class="brand-tag">IGT-PR · Utilitas SHP</span>
+      </div>
+      <nav class="tool-nav" aria-label="Pilih alat">
+        <a href="wilayah.html">Cek Wilayah</a>
+        <a href="konversi-bidang.html">Konversi Bidang</a>
+        <a href="luas.html" aria-current="page">Penghitung Luas</a>
+      </nav>
+      <div class="local-status" title="Seluruh pemrosesan dilakukan di memori browser Anda tanpa mengirim data ke server.">
+        <span class="status-dot" aria-hidden="true"></span>
+        100% lokal di browser · 0 byte keluar
+      </div>
+    </div>
+  </header>
+
+  <div class="page">
+    <div class="hero">
+      <h1>Hitung Luas Bidang (Ha) dalam UTM</h1>
+      <p>
+        SHP langsung diproyeksikan ke <strong>WGS 84 / UTM</strong> (zona dipilih otomatis), lalu setiap bidang diberi kolom <code>LUASAKTUAL</code> berisi luas dalam <strong>hektare</strong>. Bandingkan dengan luas tertulis (<code>LUASTERTUL</code>), lalu unduh ZIP SHP baru dan laporan XLSX.
+      </p>
+    </div>
+
+    <div class="workbench">
+      <main class="work-col">
+        <!-- 01: PILIH FILE -->
+        <section class="panel" aria-labelledby="l1-title">
+          <div class="panel-head">
+            <h2 class="panel-title" id="l1-title">
+              <span class="step-idx">01</span>
+              Sumber Shapefile (.zip)
+            </h2>
+            <span class="tag">Polygon · WGS 84 / UTM / TM-3</span>
+          </div>
+          <div class="panel-body">
+            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Pilih atau tarik file ZIP SHP ke sini">
+              <div class="dropzone-row">
+                <div class="dropzone-copy">
+                  <p class="dropzone-title">Tarik file <code>.zip</code> SHP ke sini</p>
+                  <p class="dropzone-hint">Berisi tepat 1 layer poligon: <code>.shp</code>, <code>.shx</code>, <code>.dbf</code>, dan <code>.prj</code>.</p>
+                </div>
+                <button type="button" id="btnPickFile" class="btn btn-primary">Pilih File ZIP</button>
+              </div>
+              <div class="dropzone-foot">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span><strong>Bukan upload server</strong> — file dibaca dan dihitung langsung di memori komputer Anda.</span>
+              </div>
+              <input type="file" id="fileInput" accept=".zip,application/zip" class="hidden" />
+            </div>
+
+            <div id="fileSelectedBar" class="file-selected-bar hidden">
+              <div class="file-meta">
+                <span id="selectedFileName" class="file-name"></span>
+                <span id="selectedFileSize" class="file-size"></span>
+              </div>
+              <button type="button" id="btnReset" class="btn btn-outline btn-sm">Ganti File</button>
+            </div>
+
+            <div id="inspectError" class="callout callout-danger hidden" style="margin-top: 12px;"></div>
+          </div>
+        </section>
+
+        <!-- 02: HASIL -->
+        <section id="sectionResult" class="panel hidden" aria-labelledby="l2-title">
+          <div class="panel-head">
+            <h2 class="panel-title" id="l2-title">
+              <span class="step-idx">02</span>
+              Hasil Perhitungan Luas
+            </h2>
+            <span id="resultBadge" class="tag"></span>
+          </div>
+          <div class="panel-body">
+            <div class="lookup-bar zone-bar">
+              <label for="zoneSelect" class="zone-label">Proyeksi keluaran</label>
+              <select id="zoneSelect" class="filter-select" aria-label="Zona UTM keluaran"></select>
+              <span id="zoneHint" class="file-size"></span>
+            </div>
+
+            <div class="lookup-bar zone-bar">
+              <label for="tertulisSelect" class="zone-label">Luas tertulis</label>
+              <select id="tertulisSelect" class="filter-select filter-narrow" aria-label="Kolom luas tertulis"></select>
+              <select id="unitSelect" class="filter-select filter-narrow" aria-label="Satuan luas tertulis">
+                <option value="m2">dalam m²</option>
+                <option value="ha">dalam Ha</option>
+              </select>
+              <label for="thrInput" class="zone-label zone-label-gap">Ambang selisih</label>
+              <span class="thr-wrap"><input type="number" id="thrInput" class="search-input thr-input" min="0" step="0.5" value="5" aria-label="Ambang selisih persen" />%</span>
+            </div>
+
+            <div class="telemetry-strip">
+              <div class="telemetry-cell">
+                <div class="metric-label">Bidang</div>
+                <div id="mRows" class="metric-value">-</div>
+                <div id="mRowsSub" class="metric-sub">-</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="metric-label">Total luas tertulis</div>
+                <div id="mTertulis" class="metric-value">-</div>
+                <div id="mTertulisSub" class="metric-sub">-</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="metric-label">Total luas aktual</div>
+                <div id="mAktual" class="metric-value">-</div>
+                <div id="mAktualSub" class="metric-sub">-</div>
+              </div>
+              <div class="telemetry-cell">
+                <div class="metric-label">Selisih total</div>
+                <div id="mSelisih" class="metric-value">-</div>
+                <div id="mSelisihSub" class="metric-sub">-</div>
+              </div>
+            </div>
+
+            <div id="resultAlerts"></div>
+
+            <div class="wil-toolbar">
+              <div class="seg" role="tablist" aria-label="Saring bidang">
+                <button type="button" class="seg-btn is-active" data-filter="all" role="tab">Semua <span id="cntAll" class="seg-count">0</span></button>
+                <button type="button" class="seg-btn" data-filter="over" role="tab">Melebihi ambang <span id="cntOver" class="seg-count">0</span></button>
+                <button type="button" class="seg-btn" data-filter="notertulis" role="tab">Tanpa luas tertulis <span id="cntMissing" class="seg-count">0</span></button>
+              </div>
+              <select id="sortSelect" class="filter-select filter-narrow" aria-label="Urutkan">
+                <option value="asli">Urutan asli</option>
+                <option value="pct">Selisih % terbesar</option>
+                <option value="ha">Selisih Ha terbesar</option>
+              </select>
+            </div>
+            <div class="table-scroll wil-scroll">
+              <table class="wil-table luas-table">
+                <thead id="previewHead"></thead>
+                <tbody id="previewBody"></tbody>
+              </table>
+              <div id="previewEmpty" class="wil-empty hidden">Tidak ada bidang pada saringan ini.</div>
+            </div>
+            <div class="file-size preview-note" id="previewNote"></div>
+          </div>
+        </section>
+
+        <!-- 03: UNDUH -->
+        <section id="sectionOutput" class="panel hidden" aria-labelledby="l3-title">
+          <div class="panel-head">
+            <h2 class="panel-title" id="l3-title">
+              <span class="step-idx">03</span>
+              Unduh
+            </h2>
+          </div>
+          <div class="panel-body">
+            <div class="action-bar">
+              <div id="outputHint" class="file-size"></div>
+              <div class="btn-row">
+                <button type="button" id="btnXlsx" class="btn btn-outline">Laporan XLSX</button>
+                <button type="button" id="btnBuild" class="btn btn-primary btn-lg">Unduh ZIP SHP (UTM)</button>
+              </div>
+            </div>
+            <div id="buildError" class="callout callout-danger hidden" style="margin-top: 12px;"></div>
+            <div id="buildResult" class="callout callout-ok hidden" style="margin-top: 12px;"></div>
+            <div id="xlsxResult" class="callout callout-ok hidden" style="margin-top: 12px;"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- KOLOM KANAN: CARA HITUNG -->
+      <aside class="guide-col" aria-labelledby="how-title">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title" id="how-title">Cara Menghitung</h2>
+            <span class="tag">Luas planimetrik UTM</span>
+          </div>
+          <div class="panel-body">
+            <ol class="guide-timeline">
+              <li class="guide-step" data-step="01">
+                <strong>Baca sistem koordinat asal</strong>
+                <p>Dari file <code>.prj</code>: <strong>WGS 84</strong> geografis (EPSG:4326), atau proyeksi Transverse Mercator seperti <strong>UTM</strong> dan <strong>TM-3</strong> (DGN95/SRGI2013).</p>
+              </li>
+              <li class="guide-step" data-step="02">
+                <strong>Pilih zona UTM</strong>
+                <p>Otomatis dari titik tengah data: zona = ⌊(bujur + 180) / 6⌋ + 1, akhiran <strong>S</strong> bila di selatan khatulistiwa. Bisa diganti manual.</p>
+              </li>
+              <li class="guide-step" data-step="03">
+                <strong>Proyeksikan setiap titik</strong>
+                <p>Rumus Transverse Mercator (deret Krüger) — selisih dengan PROJ/GDAL &lt; 1 mm.</p>
+              </li>
+              <li class="guide-step" data-step="04">
+                <strong>Hitung luas</strong>
+                <p>Rumus <em>shoelace</em> pada koordinat UTM (meter). Lubang (<em>hole</em>) dikurangkan, bagian multipart dijumlahkan.</p>
+                <div class="rule-pair">
+                  <span class="rule-good"><code>LUASAKTUAL</code> = m² ÷ 10.000 (Ha)</span>
+                </div>
+              </li>
+            </ol>
+
+            <div class="status-legend">
+              <div>Kolom <code>LUASAKTUAL</code>: numerik <code>N(16,4)</code> — 4 desimal = ketelitian 1 m². Bila sudah ada, nilainya ditimpa.</div>
+              <div>Isi ZIP: <code>.shp</code>/<code>.shx</code> dalam UTM, <code>.prj</code> UTM baru, <code>.dbf</code> + kolom luas. Indeks spasial lama (<code>.sbn</code>, <code>.qix</code>, …) dibuang.</div>
+              <div>Bidang tanpa geometri: <code>LUASAKTUAL</code> dibiarkan kosong.</div>
+              <div><strong>Selisih</strong> = luas aktual − luas tertulis (Ha); persen terhadap luas tertulis. Satuan luas tertulis (m² atau Ha) ditebak dari data — <code>LUASTERTUL</code> standarnya m².</div>
+              <div>Selisih kecil (±0,1–0,2%) itu wajar: faktor skala UTM 0,9996 di meridian tengah membuat luas sedikit lebih kecil, dan sedikit lebih besar di tepi zona.</div>
+              <div>Laporan XLSX: sheet <strong>Ringkasan</strong> (total luas tertulis, aktual, selisih) dan <strong>Rincian</strong> per bidang.</div>
+            </div>
+
+            <p class="guide-note">
+              Geoportal meminta <strong>WGS 84 (EPSG:4326)</strong> untuk unggah Baseline — ZIP UTM ini untuk keperluan hitung luas. Untuk unggah, gunakan SHP WGS 84 di <a href="konversi-bidang.html">Konversi Bidang</a>.
+            </p>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>Penghitung Luas · Geoportal IGT-PR</span>
+    <span>Pemrosesan 100% lokal di browser</span>
+  </footer>
+
+  <script src="assets/jszip.min.js"></script>
+  <script src="assets/shp-engine.js"></script>
+  <script src="assets/xlsx-writer.js"></script>
+  <script src="assets/luas-engine.js"></script>
+  <script src="assets/luas-app.js"></script>
+</body>
+</html>

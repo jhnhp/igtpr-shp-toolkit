@@ -986,7 +986,7 @@ td.mono {
 
 .tool-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   gap: 20px;
   margin-bottom: 24px;
 }
@@ -1708,4 +1708,61 @@ td.mono {
   .telemetry-cell:nth-child(2) {
     border-bottom: 1px solid var(--line);
   }
+}
+
+/* ── PENGHITUNG LUAS ─────────────────────────────────────── */
+.zone-bar {
+  margin-bottom: 14px;
+}
+
+.zone-label {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+}
+
+.zone-bar .filter-select {
+  flex-basis: 280px;
+}
+
+.zone-label-gap {
+  margin-left: 10px;
+}
+
+.filter-select.filter-narrow {
+  flex: 0 0 auto;
+}
+
+.thr-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.84rem;
+  color: var(--ink-2);
+}
+
+.thr-input {
+  width: 70px;
+  padding: 7px 8px;
+  font-size: 0.84rem;
+}
+
+.luas-table tr.st-over td:first-child {
+  box-shadow: inset 3px 0 0 var(--warn);
+}
+
+.luas-table tr.st-notertulis td:first-child,
+.luas-table tr.st-nogeom td:first-child {
+  box-shadow: inset 3px 0 0 var(--line-strong);
+}
+
+.luas-table td.diff-over {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.preview-note {
+  margin-top: 8px;
 }

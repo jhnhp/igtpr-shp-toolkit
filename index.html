@@ -19,6 +19,7 @@
       <nav class="tool-nav" aria-label="Pilih alat">
         <a href="wilayah.html">Cek Wilayah</a>
         <a href="konversi-bidang.html">Konversi Bidang</a>
+        <a href="luas.html">Penghitung Luas</a>
       </nav>
       <div class="local-status" title="Seluruh pemrosesan dilakukan di memori browser Anda tanpa mengirim data ke server.">
         <span class="status-dot" aria-hidden="true"></span>
@@ -31,7 +32,7 @@
     <div class="hero landing-hero">
       <h1>Siapkan SHP sebelum diunggah ke Geoportal IGT-PR</h1>
       <p>
-        Dua alat bantu untuk memeriksa dan merapikan Shapefile (<code>.zip</code>). Pilih sesuai kebutuhan — semuanya berjalan di browser Anda, file tidak pernah dikirim ke server.
+        Tiga alat bantu untuk memeriksa, merapikan, dan menghitung luas Shapefile (<code>.zip</code>). Pilih sesuai kebutuhan — semuanya berjalan di browser Anda, file tidak pernah dikirim ke server.
       </p>
     </div>
 
@@ -93,6 +94,34 @@
           </div>
         </div>
         <span class="tool-cta">Buka Konversi Bidang <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="tool-card" href="luas.html">
+        <div class="tool-card-head">
+          <span class="tool-idx">03</span>
+          <span class="tag">Layer poligon</span>
+        </div>
+        <h2 class="tool-title">Penghitung Luas</h2>
+        <p class="tool-lede">
+          Proyeksikan SHP ke <strong>WGS 84 / UTM</strong> dan tambahkan kolom <code>LUASAKTUAL</code> berisi luas tiap bidang dalam <strong>hektare</strong>.
+        </p>
+        <ul class="tool-points">
+          <li>Zona UTM dipilih otomatis dari lokasi data (bisa diganti manual).</li>
+          <li>Menerima SHP <strong>WGS 84</strong>, <strong>UTM</strong>, atau <strong>TM-3</strong>; lubang &amp; multipart dihitung benar.</li>
+          <li>Hasil sama dengan GDAL/PROJ (selisih &lt; 1 mm); daftar luas bisa diunduh sebagai CSV.</li>
+        </ul>
+        <div class="tool-io">
+          <div class="io-col">
+            <span class="io-lbl">Masuk</span>
+            <code>shp.zip</code>
+          </div>
+          <span class="io-arrow" aria-hidden="true">→</span>
+          <div class="io-col">
+            <span class="io-lbl">Keluar</span>
+            <code>*_luas_utm49s.zip</code>
+            <code>daftar luas .csv</code>
+          </div>
+        </div>
+        <span class="tool-cta">Buka Penghitung Luas <span aria-hidden="true">→</span></span>
       </a>
     </div>
 

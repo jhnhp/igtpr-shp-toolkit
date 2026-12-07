@@ -6,6 +6,7 @@ Kumpulan alat bantu web untuk menyiapkan Shapefile (`.zip`) sebelum diunggah ke 
 | --- | --- | --- | --- |
 | **Cek Wilayah** | `wilayah.html` | Memeriksa & memperbaiki `WADMPR` / `WADMKK` agar persis sama dengan tabel acuan wilayah (38 provinsi · 514 kab/kota) | `<nama>_wilayah.zip` + laporan CSV |
 | **Konversi Bidang** | `konversi-bidang.html` | Membuat `ID` bidang unik dan pasangan file Baseline / Kompilasi | `<nama>_baseline.zip` + `<nama>_no_geom.zip` |
+| **Penghitung Luas** | `luas.html` | Memproyeksikan SHP ke WGS 84 / UTM, menambah kolom `LUASAKTUAL` (Ha), dan membandingkannya dengan luas tertulis | `<nama>_luas_utm<zona>.zip` + laporan `.xlsx` |
 
 Alur yang disarankan untuk SHP bidang: **Cek Wilayah → Konversi Bidang → unggah ke Geoportal**.
 
@@ -78,4 +79,22 @@ Aturan yang paling sering dilanggar:
 ```bash
 python3 scripts/build-wilayah-ref.py /path/ke/wilayah_kabupaten_kotas.xlsx   # menulis ulang assets/wilayah-ref.js
 node test/verify-wilayah.mjs                                                # uji pencocokan + ujung ke ujung (butuh GDAL)
+```
+
+---
+
+## Penghitung Luas (`luas.html`)
+
+1. Buka **Penghitung Luas** lalu pilih ZIP SHP poligon. CRS asal dibaca dari `.prj`: **WGS 84** geografis, atau proyeksi Transverse Mercator (**UTM**, **TM-3** DGN95/SRGI2013).
+2. SHP diproyeksikan ke **WGS 84 / UTM**. Zona dipilih otomatis dari titik tengah data (`zona = ⌊(bujur + 180) / 6⌋ + 1`, akhiran `S` di selatan khatulistiwa) dan bisa diganti manual. Rumus Transverse Mercator (deret Krüger) memberi hasil yang sama dengan PROJ/GDAL (selisih < 1 mm).
+3. Luas tiap bidang dihitung dengan rumus *shoelace* pada koordinat UTM. Lubang dikurangkan dan bagian multipart dijumlahkan. Hasilnya ditulis ke kolom **`LUASAKTUAL`** `N(16,4)` dalam **hektare**. Bila kolom itu sudah ada, nilainya ditimpa.
+4. **Luas tertulis vs aktual**: kolom pembanding (`LUASTERTUL`) dideteksi otomatis. Satuannya (m² atau Ha) ditebak dari data dan bisa diganti. Halaman menampilkan total luas tertulis, total luas aktual, dan selisih total. Per bidang ditampilkan selisih dalam Ha dan % (= aktual − tertulis, persen terhadap tertulis). Bidang bisa disaring (*melebihi ambang*, *tanpa luas tertulis*) dan diurutkan menurut selisih terbesar. Ambang awalnya ±5%.
+5. Unduh:
+   * **`<layer>_luas_utm<zona>.zip`** berisi `.shp`/`.shx` dalam UTM, `.prj` UTM baru, dan `.dbf` asli + `LUASAKTUAL`. Indeks spasial/metadata yang basi (`.sbn`, `.qix`, `.shp.xml`, `.qmd`, …) dibuang.
+   * **`<layer>_laporan_luas_utm<zona>.xlsx`** terdiri dari sheet **Ringkasan** (identitas file, CRS, total luas tertulis/aktual/selisih per kelompok) dan **Rincian** (per bidang: ID, NIB, TIPEHAK, wilayah, luas tertulis, luas aktual, selisih Ha & %, keterangan; dengan filter).
+
+> Selisih kecil ±0,1–0,2% antara luas UTM dan luas tertulis itu wajar. Faktor skala UTM 0,9996 di meridian tengah membuat luas sedikit lebih kecil, dan luas sedikit lebih besar di tepi zona. Geoportal tetap meminta **WGS 84** untuk unggah Baseline, sedangkan ZIP UTM ini dipakai untuk keperluan hitung luas.
+
+```bash
+node test/verify-luas.mjs   # proyeksi & luas vs GDAL/PROJ, TM-3, perbandingan, XLSX (butuh GDAL + zip/unzip)
 ```
