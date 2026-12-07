@@ -91,6 +91,7 @@ async function run() {
         keepSpatialJoinOwner: true,
         generateBaseline: true,
         generateNoGeom: true,
+        generateFull: true,
         outputType: "uint8array",
       },
       JSZip
@@ -147,12 +148,31 @@ async function run() {
       }
     }
 
+    // SHP lengkap: geometri asli + seluruh atribut + ID identik dengan baseline
+    assert.ok(out.full, "ZIP lengkap harus terbentuk");
+    assert.equal(out.full.fileName, `${inspection.layerName}_lengkap.zip`);
+    const fullRes = readZipAsGeoJson(out.full.data, `${tag}-full`);
+    assert.equal(fullRes.gj.features.length, inspection.numRecords, "Lengkap jumlah fitur cocok");
+    assert.deepEqual(
+      Object.keys(fullRes.gj.features[0].properties).map((k) => k.toLowerCase()),
+      Object.keys(noGeomRes.gj.features[0].properties).map((k) => k.toLowerCase()),
+      "Lengkap memiliki semua kolom atribut"
+    );
+    for (let i = 0; i < inspection.numRecords; i++) {
+      const f = fullRes.gj.features[i];
+      assert.deepEqual(f.geometry, origGeoJson.features[i].geometry, "Geometri lengkap = asli");
+      assert.equal(f.properties.NIB, origGeoJson.features[i].properties.NIB);
+      assert.equal(f.properties.LUASTERTUL, origGeoJson.features[i].properties.LUASTERTUL);
+      const key = Object.keys(f.properties).find((k) => k.toLowerCase() === targetCol.toLowerCase());
+      assert.equal(String(f.properties[key]).trim().toUpperCase(), baseIds[i], "ID lengkap = baseline");
+    }
+
     // Verify WGS 84 in ogrinfo for no_geom
     assert.match(noGeomRes.ogrInfo, /WGS 84|4326/i, "no_geom .prj harus WGS 84");
 
     console.log(
       `PASS [${tag}]: col=${targetCol}, baseCols=${basePropKeys.length}, baseDbf=${out.baselineDbfSize} B, ` +
-        `baselineZip=${out.baseline.size} B, noGeomZip=${out.noGeom.size} B`
+        `baselineZip=${out.baseline.size} B, noGeomZip=${out.noGeom.size} B, lengkapZip=${out.full.size} B`
     );
   }
 

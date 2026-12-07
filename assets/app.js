@@ -35,6 +35,7 @@
   const sectionOptions = document.getElementById("sectionOptions");
   const optBaseline = document.getElementById("optBaseline");
   const optNoGeom = document.getElementById("optNoGeom");
+  const optFull = document.getElementById("optFull");
   const optBaselineIdOnly = document.getElementById("optBaselineIdOnly");
   const wrapBaselineIdOnly = document.getElementById("wrapBaselineIdOnly");
   const optKeepOwner = document.getElementById("optKeepOwner");
@@ -104,11 +105,11 @@
     const mode = getSelectedMode();
     wrapKeepOwner.classList.toggle("hidden", mode === "regenerate_id");
     wrapBaselineIdOnly.classList.toggle("hidden", !optBaseline.checked);
-    const wantAny = optBaseline.checked || optNoGeom.checked;
+    const wantAny = optBaseline.checked || optNoGeom.checked || optFull.checked;
     btnConvert.disabled = !currentInspection || !wantAny;
 
     if (!wantAny) {
-      optionHint.textContent = "Pilih minimal satu file output (Baseline atau No-Geom).";
+      optionHint.textContent = "Pilih minimal satu file output (Baseline, No-Geom, atau Lengkap).";
     } else if (currentInspection) {
       const targetCol = mode === "add_id_bidang" ? "id_bidang" : "ID";
       optionHint.textContent = `Kolom target: ${targetCol} • ${formatNumber(currentInspection.numRecords)} baris akan diproses lokal.`;
@@ -294,9 +295,11 @@
     if (info.shpInfo.isNullType || (info.numRecords > 0 && info.shpInfo.nullGeomCount === info.numRecords)) {
       optBaseline.checked = false;
       optNoGeom.checked = true;
+      optFull.checked = false;
     } else {
       optBaseline.checked = true;
       optNoGeom.checked = true;
+      optFull.checked = true;
     }
 
     sectionInspect.classList.remove("hidden");
@@ -364,6 +367,7 @@
           keepSpatialJoinOwner: optKeepOwner.checked,
           generateBaseline: optBaseline.checked,
           generateNoGeom: optNoGeom.checked,
+          generateFull: optFull.checked,
           baselineIdOnly: optBaselineIdOnly.checked,
           outputType: "blob",
           onProgress: (label, pct) => {
@@ -450,13 +454,35 @@
       downloadsGrid.appendChild(box);
     }
 
-    if (readyDownloads.length === 2) {
+    if (result.full) {
+      const url = URL.createObjectURL(result.full.data);
+      activeUrls.push(url);
+      readyDownloads.push({ url, fileName: result.full.fileName });
+
+      const box = document.createElement("div");
+      box.className = "download-row";
+      box.innerHTML = `
+        <div class="download-info">
+          <div class="download-head">
+            <span class="download-label">SHP Lengkap (Geometri + Atribut)</span>
+            <span class="tag">${formatBytes(result.full.size)}</span>
+          </div>
+          <div class="download-filename">${escapeHtml(result.full.fileName)}</div>
+          <p class="download-desc">Geometri asli + seluruh kolom atribut, dengan <code>${escapeHtml(result.idPlan.targetColumnName)}</code> yang sudah unik (sama persis dengan Baseline &amp; No-Geom). Untuk arsip atau diolah lanjut di GIS.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm">Unduh Lengkap</button>
+      `;
+      box.querySelector("button").addEventListener("click", () => {
+        triggerDownload(url, result.full.fileName);
+      });
+      downloadsGrid.appendChild(box);
+    }
+
+    if (readyDownloads.length >= 2) {
       btnDownloadAll.classList.remove("hidden");
+      btnDownloadAll.textContent = readyDownloads.length === 2 ? "Unduh Keduanya" : "Unduh Semua";
       btnDownloadAll.onclick = () => {
-        triggerDownload(readyDownloads[0].url, readyDownloads[0].fileName);
-        setTimeout(() => {
-          triggerDownload(readyDownloads[1].url, readyDownloads[1].fileName);
-        }, 350);
+        readyDownloads.forEach((d, i) => setTimeout(() => triggerDownload(d.url, d.fileName), i * 350));
       };
     } else {
       btnDownloadAll.classList.add("hidden");
@@ -525,6 +551,7 @@
   });
   optBaseline.addEventListener("change", updateOptionState);
   optNoGeom.addEventListener("change", updateOptionState);
+  optFull.addEventListener("change", updateOptionState);
 
   btnConvert.addEventListener("click", runConversion);
 

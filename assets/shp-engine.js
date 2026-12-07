@@ -924,6 +924,7 @@
     const opts = options || {};
     const generateBaseline = opts.generateBaseline !== false;
     const generateNoGeom = opts.generateNoGeom !== false;
+    const generateFull = opts.generateFull === true; // SHP lengkap: geometri + seluruh atribut
     const baselineIdOnly = opts.baselineIdOnly !== false; // default: true (geometri + ID saja)
     const outputType = opts.outputType || "uint8array"; // 'blob' in browser, 'uint8array' in Node
     const onProgress = typeof opts.onProgress === "function" ? opts.onProgress : function () {};
@@ -935,7 +936,7 @@
     let fullDbfBytes = null;
     let baselineDbfBytes = null;
 
-    if (generateNoGeom || (generateBaseline && !baselineIdOnly)) {
+    if (generateNoGeom || generateFull || (generateBaseline && !baselineIdOnly)) {
       onProgress("Menulis ulang tabel atribut lengkap (.dbf)...", 35);
       fullDbfBytes = writeDbfWithColumn(
         raw.dbfBytes,
@@ -1013,6 +1014,29 @@
       noGeomSize = noGeomZip.size !== undefined ? noGeomZip.size : noGeomZip.byteLength;
     }
 
+    let fullZip = null;
+    let fullFileName = null;
+    let fullSize = 0;
+
+    if (generateFull) {
+      onProgress("Mengemas ZIP SHP lengkap (geometri + atribut)...", 92);
+      const zFull = new JSZipImpl();
+      const fullStem = `${baseLayerName}_lengkap`;
+      zFull.file(`${fullStem}.shp`, raw.shpBytes);
+      zFull.file(`${fullStem}.shx`, raw.shxBytes);
+      zFull.file(`${fullStem}.dbf`, fullDbfBytes);
+      zFull.file(`${fullStem}.prj`, prjForBaseline);
+      zFull.file(`${fullStem}.cpg`, cpgContent);
+      if (xmlContent) zFull.file(`${fullStem}.shp.xml`, xmlContent);
+      fullZip = await zFull.generateAsync({
+        type: outputType,
+        compression: "DEFLATE",
+        compressionOptions: { level: 6 },
+      });
+      fullFileName = `${fullStem}.zip`;
+      fullSize = fullZip.size !== undefined ? fullZip.size : fullZip.byteLength;
+    }
+
     onProgress("Selesai!", 100);
 
     return {
@@ -1032,6 +1056,13 @@
             fileName: noGeomFileName,
             data: noGeomZip,
             size: noGeomSize,
+          }
+        : null,
+      full: generateFull
+        ? {
+            fileName: fullFileName,
+            data: fullZip,
+            size: fullSize,
           }
         : null,
     };

@@ -182,6 +182,10 @@
                 <input type="checkbox" id="optNoGeom" checked />
                 <span>Buat <code>*_no_geom.zip</code> <small>— atribut lengkap tanpa geometri untuk Kompilasi Data</small></span>
               </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="optFull" checked />
+                <span>Buat <code>*_lengkap.zip</code> <small>— SHP utuh yang sudah benar: geometri + seluruh atribut + ID unik, untuk arsip / olah lanjut di GIS</small></span>
+              </label>
               <label class="toggle-item" id="wrapKeepOwner">
                 <input type="checkbox" id="optKeepOwner" checked />
                 <span>Pertahankan ID pemilik asli saat duplikat Spatial Join <small>(cocokkan <code>NIB</code> ↔ <code>NIB_1</code>)</small></span>
@@ -209,7 +213,7 @@
               <span class="step-idx">04</span>
               Hasil Konversi
             </h2>
-            <button type="button" id="btnDownloadAll" class="btn btn-accent btn-sm hidden">Unduh Keduanya</button>
+            <button type="button" id="btnDownloadAll" class="btn btn-accent btn-sm hidden">Unduh Semua</button>
           </div>
           <div class="panel-body">
             <div id="resultSummary" class="callout callout-ok"></div>
@@ -247,6 +251,13 @@
                   <span class="tag tag-ok">Atribut Saja</span>
                 </div>
                 <p>Diunggah ke <strong>Kompilasi Data</strong> (Direktorat / Operator).</p>
+              </div>
+              <div class="file-map-row">
+                <div class="file-map-head">
+                  <code>*_lengkap.zip</code>
+                  <span class="tag">Geometri + Atribut</span>
+                </div>
+                <p>SHP utuh yang sudah dibenahi (ID unik). Tidak untuk diunggah — simpan sebagai arsip atau olah lanjut, mis. di <a href="luas.html">Penghitung Luas</a>.</p>
               </div>
             </div>
 

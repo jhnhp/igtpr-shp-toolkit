@@ -5,7 +5,7 @@ Kumpulan alat bantu web untuk menyiapkan Shapefile (`.zip`) sebelum diunggah ke 
 | Alat | Halaman | Untuk apa | Hasil |
 | --- | --- | --- | --- |
 | **Cek Wilayah** | `wilayah.html` | Memeriksa & memperbaiki `WADMPR` / `WADMKK` agar persis sama dengan tabel acuan wilayah (38 provinsi · 514 kab/kota) | `<nama>_wilayah.zip` + laporan CSV |
-| **Konversi Bidang** | `konversi-bidang.html` | Membuat `ID` bidang unik dan pasangan file Baseline / Kompilasi | `<nama>_baseline.zip` + `<nama>_no_geom.zip` |
+| **Konversi Bidang** | `konversi-bidang.html` | Membuat `ID` bidang unik dan pasangan file Baseline / Kompilasi, plus SHP lengkap yang sudah benar | `<nama>_baseline.zip` + `<nama>_no_geom.zip` (+ `<nama>_lengkap.zip`) |
 | **Penghitung Luas** | `luas.html` | Memproyeksikan SHP ke WGS 84 / UTM, menambah kolom `LUASAKTUAL` (Ha), dan membandingkannya dengan luas tertulis | `<nama>_luas_utm<zona>.zip` + laporan `.xlsx` |
 
 Alur yang disarankan untuk SHP bidang: **Cek Wilayah → Konversi Bidang → unggah ke Geoportal**.
@@ -21,6 +21,7 @@ Alur yang disarankan untuk SHP bidang: **Cek Wilayah → Konversi Bidang → ung
 * Menghasilkan 2 file ZIP berpasangan dengan `ID` yang 100% sinkron:
   * **`<nama>_baseline.zip`** — hanya berisi **geometri poligon + kolom `ID` unik** (tanpa kolom atribut lain sehingga ringan), untuk diunggah ke **Baseline**.
   * **`<nama>_no_geom.zip`** — berisi **seluruh tabel atribut + kolom `ID` unik yang sama** tanpa geometri, untuk diunggah ke **Kompilasi Data**.
+* Opsional: **`<nama>_lengkap.zip`** — SHP utuh yang sudah benar: **geometri asli + seluruh tabel atribut + `ID` unik yang sama**. Tidak untuk diunggah; untuk arsip atau diolah lanjut di GIS / Penghitung Luas.
 
 ### Panduan Konversi & Unggah ke Geoportal IGT
 
