@@ -1,5 +1,5 @@
 /* AUTO-GENERATED oleh scripts/build-wilayah-ref.py — jangan edit manual.
- * Sumber: wilayah_kabupaten_kotas.xlsx (38 provinsi, 514 kabupaten/kota).
+ * Sumber: wilayah_kabupaten_kotas.xlsx (39 provinsi, 515 kabupaten/kota).
  * provinsi: [kode, nama]  ·  kabkota: [kode, kode_provinsi, nama]
  */
 (function (root, data) {
@@ -7,8 +7,9 @@
   else root.WilayahRef = data;
 })(typeof self !== "undefined" ? self : this, {
   sumber: "wilayah_kabupaten_kotas.xlsx",
-  provinsi: [["11", "Aceh"], ["12", "Sumatera Utara"], ["13", "Sumatera Barat"], ["14", "Riau"], ["15", "Jambi"], ["16", "Sumatera Selatan"], ["17", "Bengkulu"], ["18", "Lampung"], ["19", "Kepulauan Bangka Belitung"], ["21", "Kepulauan Riau"], ["31", "DKI Jakarta"], ["32", "Jawa Barat"], ["33", "Jawa Tengah"], ["34", "Daerah Istimewa Yogyakarta"], ["35", "Jawa Timur"], ["36", "Banten"], ["51", "Bali"], ["52", "Nusa Tenggara Barat"], ["53", "Nusa Tenggara Timur"], ["61", "Kalimantan Barat"], ["62", "Kalimantan Tengah"], ["63", "Kalimantan Selatan"], ["64", "Kalimantan Timur"], ["65", "Kalimantan Utara"], ["71", "Sulawesi Utara"], ["72", "Sulawesi Tengah"], ["73", "Sulawesi Selatan"], ["74", "Sulawesi Tenggara"], ["75", "Gorontalo"], ["76", "Sulawesi Barat"], ["81", "Maluku"], ["82", "Maluku Utara"], ["91", "Papua"], ["92", "Papua Barat"], ["93", "Papua Selatan"], ["94", "Papua Tengah"], ["95", "Papua Pegunungan"], ["96", "Papua Barat Daya"]],
+  provinsi: [["0", "Di Luar Garis Pantai"], ["11", "Aceh"], ["12", "Sumatera Utara"], ["13", "Sumatera Barat"], ["14", "Riau"], ["15", "Jambi"], ["16", "Sumatera Selatan"], ["17", "Bengkulu"], ["18", "Lampung"], ["19", "Kepulauan Bangka Belitung"], ["21", "Kepulauan Riau"], ["31", "DKI Jakarta"], ["32", "Jawa Barat"], ["33", "Jawa Tengah"], ["34", "Daerah Istimewa Yogyakarta"], ["35", "Jawa Timur"], ["36", "Banten"], ["51", "Bali"], ["52", "Nusa Tenggara Barat"], ["53", "Nusa Tenggara Timur"], ["61", "Kalimantan Barat"], ["62", "Kalimantan Tengah"], ["63", "Kalimantan Selatan"], ["64", "Kalimantan Timur"], ["65", "Kalimantan Utara"], ["71", "Sulawesi Utara"], ["72", "Sulawesi Tengah"], ["73", "Sulawesi Selatan"], ["74", "Sulawesi Tenggara"], ["75", "Gorontalo"], ["76", "Sulawesi Barat"], ["81", "Maluku"], ["82", "Maluku Utara"], ["91", "Papua"], ["92", "Papua Barat"], ["93", "Papua Selatan"], ["94", "Papua Tengah"], ["95", "Papua Pegunungan"], ["96", "Papua Barat Daya"]],
   kabkota: [
+    ["00.00", "0", "Di Luar Garis Pantai"],
     ["11.01", "11", "Aceh Selatan"],
     ["11.02", "11", "Aceh Tenggara"],
     ["11.03", "11", "Aceh Timur"],

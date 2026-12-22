@@ -46,6 +46,19 @@ const CASES = [
   ["Jawa Tmur", "Sidoarjo", "fuzzy", "Jawa Timur", "Sidoarjo"],
   ["Jawa Barat", "Antah Berantah", "unknown", null, null],
   ["Jawa Barat", "", "empty", null, null],
+  // Laut / pantai / perairan → "Di Luar Garis Pantai" (kode 0 / 00.00, seperti di Directus).
+  ["Di Luar Garis Pantai", "Di Luar Garis Pantai", "ok", "Di Luar Garis Pantai", "Di Luar Garis Pantai"],
+  ["Laut", "Laut", "fix", "Di Luar Garis Pantai", "Di Luar Garis Pantai"],
+  ["Perairan", "Perairan Natuna", "fix", "Di Luar Garis Pantai", "Di Luar Garis Pantai"],
+  ["Laut Jawa", "", "fix", "Di Luar Garis Pantai", "Di Luar Garis Pantai"],
+  ["", "Pantai", "fix", "Di Luar Garis Pantai", "Di Luar Garis Pantai"],
+  ["Selat Malaka", "Antah Berantah", "fix", "Di Luar Garis Pantai", "Di Luar Garis Pantai"],
+  ["Kepulauan Riau", "Laut Natuna", "fuzzy", "Di Luar Garis Pantai", "Di Luar Garis Pantai"],
+  ["Laut", "Natuna", "fuzzy", "Di Luar Garis Pantai", "Di Luar Garis Pantai"],
+  // Nama darat yang memuat kata "Laut" tidak ikut dipindah.
+  ["Kalimantan Selatan", "Tanah Laut", "ok", "Kalimantan Selatan", "Tanah Laut"],
+  ["Sulawesi Tengah", "Banggai Laut", "ok", "Sulawesi Tengah", "Banggai Laut"],
+  ["Kalsel", "Kab. Tanah Laut", "fix", "Kalimantan Selatan", "Tanah Laut"],
 ];
 
 for (const [pr, kk, status, sPr, sKk] of CASES) {
@@ -70,11 +83,21 @@ console.log(`PASS pencocokan: ${CASES.length} kasus + ${W.kabkota.length} nama a
 // ── 1a. Kab/kota harus berada di provinsinya ───────────────
 {
   let n = 0;
+  const LGP = W.LUAR_GARIS_PANTAI;
+  assert.equal(LGP, "Di Luar Garis Pantai", "entri Di Luar Garis Pantai ada di acuan");
   for (const k of W.kabkota) {
     for (const p of W.provinsi) {
       if (p.kode === k.kodeProv) continue;
       const m = W.matchPair(p.nama, k.nama);
       const label = `${p.nama} / ${k.nama}`;
+      if (p.nama === LGP || k.nama === LGP) {
+        // Laut/perairan tidak dianggap "beda provinsi": selalu ke Di Luar Garis Pantai, status Periksa.
+        assert.equal(m.status, "fuzzy", `${label}: laut + darat → Periksa`);
+        assert.equal(m.saran.wadmpr, LGP, `${label}: saran provinsi laut`);
+        assert.equal(m.saran.wadmkk, LGP, `${label}: saran kab/kota laut`);
+        n++;
+        continue;
+      }
       if (W.kabkota.some((x) => x.kodeProv === p.kode && x.base === k.base)) {
         // Ada nama kembar di provinsi yang ditulis: provinsi dipertahankan, kembaran disebut.
         assert.notEqual(m.saran.wadmkk, k.nama, `${label}: pakai yang di provinsi tertulis`);

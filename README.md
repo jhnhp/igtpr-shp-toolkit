@@ -4,7 +4,7 @@ Kumpulan alat bantu web untuk menyiapkan Shapefile (`.zip`) sebelum diunggah ke 
 
 | Alat | Halaman | Untuk apa | Hasil |
 | --- | --- | --- | --- |
-| **Cek Wilayah** | `wilayah.html` | Memeriksa & memperbaiki `WADMPR` / `WADMKK` agar persis sama dengan tabel acuan wilayah (38 provinsi · 514 kab/kota) | `<nama>_wilayah.zip` + laporan CSV |
+| **Cek Wilayah** | `wilayah.html` | Memeriksa & memperbaiki `WADMPR` / `WADMKK` agar persis sama dengan tabel acuan wilayah (39 provinsi · 515 kab/kota) | `<nama>_wilayah.zip` + laporan CSV |
 | **Konversi Bidang** | `konversi-bidang.html` | Membuat `ID` bidang unik dan pasangan file Baseline / Kompilasi, plus SHP lengkap yang sudah benar | `<nama>_baseline.zip` + `<nama>_no_geom.zip` (+ `<nama>_lengkap.zip`) |
 | **Penghitung Luas** | `luas.html` | Memproyeksikan SHP ke WGS 84 / UTM, menambah kolom `LUASAKTUAL` (Ha), dan membandingkannya dengan luas tertulis | `<nama>_luas_utm<zona>.zip` + laporan `.xlsx` |
 
@@ -48,7 +48,7 @@ Alur yang disarankan untuk SHP bidang: **Cek Wilayah → Konversi Bidang → ung
 
 ## Cek Wilayah — `WADMPR` / `WADMKK` (`wilayah.html`)
 
-Halaman kedua untuk memastikan nama provinsi (`WADMPR`) dan kabupaten/kota (`WADMKK`) **persis sama** dengan tabel acuan wilayah Geoportal (`wilayah_kabupaten_kotas`, 38 provinsi · 514 kabupaten/kota).
+Halaman kedua untuk memastikan nama provinsi (`WADMPR`) dan kabupaten/kota (`WADMKK`) **persis sama** dengan tabel acuan wilayah Geoportal (`wilayah_kabupaten_kotas`, 39 provinsi · 515 kabupaten/kota).
 
 1. Buka **Cek Wilayah** (tombol di bilah atas, atau `wilayah.html`) lalu pilih ZIP SHP.
 2. Setiap kombinasi unik `WADMPR` + `WADMKK` diberi status:
@@ -56,13 +56,14 @@ Halaman kedua untuk memastikan nama provinsi (`WADMPR`) dan kabupaten/kota (`WAD
    * **Perbaiki** — pasti cocok setelah dirapikan; saran langsung dipakai.
    * **Periksa** — saran dari kemiripan nama atau kab/kota terdaftar di provinsi lain; cek dulu.
    * **Beda provinsi** — `WADMKK` terdaftar di provinsi lain dari `WADMPR` yang ditulis (mis. `Papua` + `Merauke` → `Papua Selatan`). Saran default mengganti provinsi; bila justru kab/kotanya yang salah, ganti lewat **Ubah**. Punya saringan sendiri.
+   * **Laut / perairan** — `WADMPR` atau `WADMKK` berupa laut, pantai, perairan, selat, samudra, dan sejenisnya (mis. `Laut`, `Perairan Natuna`, `Selat Malaka`) disarankan menjadi **`Di Luar Garis Pantai`** untuk kedua kolom, sesuai entri khusus di tabel acuan (provinsi kode `0`, kab/kota `00.00`). Bila kolom lainnya justru wilayah darat yang dikenali (mis. `Laut` + `Natuna`), statusnya **Periksa** — ganti lewat **Ubah** bila bidang memang di darat. Nama darat seperti `Tanah Laut` dan `Banggai Laut` tidak ikut dipindah.
    * **Tak dikenali / Kosong** — pilih manual lewat **Pilih manual**, atau biarkan.
 
    Tombol **Ubah / Pilih manual** membuka kotak pencarian: ketik nama **provinsi** (menampilkan semua kab/kotanya, juga singkatan seperti `DIY`) atau nama **kab/kota** (boleh salah ketik), pilih dengan klik atau ↑ ↓ Enter. Opsi **Biarkan nilai asli** menolak saran.
 3. Klik **Terapkan & Unduh ZIP** → `<layer>_wilayah.zip` berisi semua file layer asli; hanya kolom `WADMPR`/`WADMKK` di `.dbf` yang diubah (kolom dilebarkan otomatis bila nama baru lebih panjang). **Laporan CSV** berisi daftar perubahan.
 4. Lanjutkan ZIP hasilnya ke **Konversi Bidang** bila perlu ID unik / `no_geom`.
 
-**Daftar Wilayah Acuan** (panel paling atas, bisa dipakai tanpa SHP): telusuri tab **Kab/Kota** (514) atau **Provinsi** (38), saring per provinsi dan jenis (Kabupaten/Kota), lalu cari dengan bebas — awalan (`Kab.`, `Kota Administrasi`, `Provinsi`), singkatan (`DIY`, `Kalbar`), huruf besar/kecil, dan salah ketik tetap ditemukan. Teks yang diketik juga langsung diberi **penulisan yang benar** menurut tabel, lengkap dengan tombol **Salin**.
+**Daftar Wilayah Acuan** (panel paling atas, bisa dipakai tanpa SHP): telusuri tab **Kab/Kota** (515) atau **Provinsi** (39), saring per provinsi dan jenis (Kabupaten/Kota), lalu cari dengan bebas — awalan (`Kab.`, `Kota Administrasi`, `Provinsi`), singkatan (`DIY`, `Kalbar`), huruf besar/kecil, dan salah ketik tetap ditemukan. Teks yang diketik juga langsung diberi **penulisan yang benar** menurut tabel, lengkap dengan tombol **Salin**.
 
 Aturan yang paling sering dilanggar:
 

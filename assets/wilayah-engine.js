@@ -113,6 +113,24 @@
     if (!kabByKode.has(kode)) throw new Error(`KAB_ALIAS menunjuk kode tak dikenal: ${kode}`);
   }
 
+  // ── Di Luar Garis Pantai (bidang di laut/perairan) ─────────
+
+  const LGP_KODE = "00.00";
+  const lgpKab = kabByKode.get(LGP_KODE) || null;
+  const lgpProv = lgpKab ? provByKode.get(lgpKab.kodeProv) : null;
+  const LAUT_RE =
+    /\b(laut|lautan|perairan|pantai|samudra|samudera|selat|offshore|sea|ocean|zee|zona ekonomi eksklusif|landas kontinen)\b/;
+  // Nama wilayah darat yang memuat kata laut (Tanah Laut, Banggai Laut) bukan perairan.
+  const kabBerkataLaut = kabkota.filter((k) => k !== lgpKab && LAUT_RE.test(fold(k.nama)));
+
+  /** Nilai WADMPR/WADMKK yang menunjukkan laut/pantai/perairan. */
+  function isLaut(raw) {
+    const f = fold(raw);
+    if (!f || !LAUT_RE.test(f)) return false;
+    const key = keyOf(f);
+    return !kabBerkataLaut.some((k) => key.includes(k.base));
+  }
+
   // ── Kemiripan ──────────────────────────────────────────────
 
   function levenshtein(a, b) {
@@ -482,8 +500,65 @@
 
   const STATUS_RANK = { ok: 0, fix: 1, fuzzy: 2, empty: 3, unknown: 4 };
 
+  /**
+   * WADMPR atau WADMKK berupa laut/pantai/perairan → “Di Luar Garis Pantai”.
+   * Bila kolom lainnya justru wilayah darat yang dikenali, saran tetap ke
+   * “Di Luar Garis Pantai” tetapi berstatus Periksa.
+   */
+  function matchLaut(rawPr, rawKk, prLaut, kkLaut) {
+    const nama = lgpKab.nama;
+    const asalPr = String(rawPr == null ? "" : rawPr).trim();
+    const asalKk = String(rawKk == null ? "" : rawKk).trim();
+    const keLgp = (asal) => `“${asal}” berupa laut/perairan → “${nama}”`;
+
+    let prStatus, prAlasan;
+    if (asalPr === lgpProv.nama) [prStatus, prAlasan] = ["ok", []];
+    else if (prLaut) [prStatus, prAlasan] = ["fix", [keLgp(asalPr)]];
+    else if (!asalPr) [prStatus, prAlasan] = ["fix", [`Diisi dari WADMKK “${asalKk}” (laut/perairan)`]];
+    else {
+      const m = matchProvinsi(asalPr);
+      prStatus = m.ref ? "fuzzy" : "fix";
+      prAlasan = [
+        m.ref
+          ? `WADMKK “${asalKk}” berupa laut/perairan, tetapi “${m.ref.nama}” provinsi darat — pastikan bidang memang di laut`
+          : `Disesuaikan dengan WADMKK “${asalKk}” (laut/perairan)`,
+      ];
+    }
+
+    let kkStatus, kkAlasan;
+    if (asalKk === nama) [kkStatus, kkAlasan] = ["ok", []];
+    else if (kkLaut) [kkStatus, kkAlasan] = ["fix", [keLgp(asalKk)]];
+    else if (!asalKk) [kkStatus, kkAlasan] = ["fix", [`Diisi dari WADMPR “${asalPr}” (laut/perairan)`]];
+    else {
+      const m = matchKabKota(asalKk, null);
+      const darat = m.ref && m.status !== "unknown" && m.ref !== lgpKab;
+      kkStatus = darat ? "fuzzy" : "fix";
+      kkAlasan = [
+        darat
+          ? `WADMPR “${asalPr}” berupa laut/perairan, tetapi “${m.ref.nama}” (${m.ref.provinsi}) wilayah darat — pilih lewat Ubah bila bidang memang di darat`
+          : `Disesuaikan dengan WADMPR “${asalPr}” (laut/perairan)`,
+      ];
+    }
+
+    const status = STATUS_RANK[kkStatus] > STATUS_RANK[prStatus] ? kkStatus : prStatus;
+    return {
+      status,
+      provinsiTidakCocok: false,
+      luarGarisPantai: true,
+      wadmpr: { status: prStatus, asal: asalPr, ref: lgpProv, alasan: prAlasan },
+      wadmkk: { status: kkStatus, asal: asalKk, ref: lgpKab, alasan: kkAlasan },
+      saran: { kode: lgpKab.kode, wadmpr: lgpProv.nama, wadmkk: nama },
+      saranProvinsiSaja: null,
+    };
+  }
+
   /** Cocokkan satu pasangan (WADMPR, WADMKK). */
   function matchPair(rawPr, rawKk) {
+    if (lgpKab) {
+      const prLaut = isLaut(rawPr);
+      const kkLaut = isLaut(rawKk);
+      if (prLaut || kkLaut) return matchLaut(rawPr, rawKk, prLaut, kkLaut);
+    }
     const pr = matchProvinsi(rawPr);
     const kk = matchKabKota(rawKk, pr.ref);
 
@@ -684,6 +759,8 @@
     matchProvinsi,
     matchKabKota,
     matchPair,
+    isLaut,
+    LUAR_GARIS_PANTAI: lgpKab ? lgpKab.nama : null,
     searchKabKota,
     searchProvinsi,
     inspectWilayah,

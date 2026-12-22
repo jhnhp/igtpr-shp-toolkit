@@ -5,7 +5,9 @@ Pemakaian:
     python3 scripts/build-wilayah-ref.py [path/ke/wilayah_kabupaten_kotas.xlsx]
 
 Kolom yang dibaca: kode_provinsi, nama_provinsi, nama, kode.
-Baris tanpa kode provinsi (mis. "Di Luar Garis Pantai") dilewati.
+Baris tanpa kode provinsi dilewati. Entri khusus "Di Luar Garis Pantai"
+(untuk bidang di laut/perairan) selalu ditambahkan dengan kode seperti di
+Directus produksi: provinsi "0", kabupaten/kota "00.00".
 """
 import json
 import sys
@@ -14,6 +16,10 @@ from pathlib import Path
 import openpyxl
 
 DEFAULT_SRC = Path("/home/jhn/projects/SPPR/Mitraeka/IGTPR-2025/wilayah_kabupaten_kotas.xlsx")
+LUAR_GARIS_PANTAI = "Di Luar Garis Pantai"
+LGP_KODE_PROV = "0"
+LGP_KODE_KAB = "00.00"
+
 OUT = Path(__file__).resolve().parent.parent / "assets" / "wilayah-ref.js"
 
 
@@ -24,10 +30,12 @@ def main() -> None:
     header = [str(h).strip() for h in next(rows)]
     col = {name: header.index(name) for name in ("kode_provinsi", "nama_provinsi", "nama", "kode")}
 
-    provinsi = {}
-    kabkota = []
+    provinsi = {LGP_KODE_PROV: LUAR_GARIS_PANTAI}
+    kabkota = [[LGP_KODE_KAB, LGP_KODE_PROV, LUAR_GARIS_PANTAI]]
     for r in rows:
         kode_prov, nama_prov, nama, kode = (r[col[k]] for k in ("kode_provinsi", "nama_provinsi", "nama", "kode"))
+        if str(nama or "").strip().lower() == LUAR_GARIS_PANTAI.lower():
+            continue  # sudah ditambahkan di atas
         if not kode_prov or not nama_prov or not nama or not kode:
             continue
         kode_prov, nama_prov, nama, kode = (str(v).strip() for v in (kode_prov, nama_prov, nama, kode))
@@ -37,7 +45,7 @@ def main() -> None:
         kabkota.append([kode, kode_prov, nama])
 
     kabkota.sort(key=lambda k: k[0])
-    prov_list = [[k, provinsi[k]] for k in sorted(provinsi)]
+    prov_list = [[k, provinsi[k]] for k in sorted(provinsi, key=lambda k: (k != LGP_KODE_PROV, k))]
 
     body = (
         "/* AUTO-GENERATED oleh scripts/build-wilayah-ref.py — jangan edit manual.\n"
