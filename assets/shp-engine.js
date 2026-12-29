@@ -8,7 +8,7 @@
   "use strict";
 
   const WGS84_PRJ =
-    'GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]]';
+    'GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433],AUTHORITY["EPSG","4326"]]';
 
   const SHAPE_TYPE_NAMES = {
     0: "Null Shape (Tanpa Geometri)",
@@ -962,7 +962,8 @@
 
     const baseLayerName = inspection.layerName;
     const cpgContent = raw.cpgText && raw.cpgText.trim() ? raw.cpgText : "UTF-8";
-    const prjForNoGeom = inspection.prjInfo.isWgs84 && raw.prjText ? raw.prjText : WGS84_PRJ;
+    const prjHasEpsg4326 = /AUTHORITY\s*\[\s*"EPSG"\s*,\s*"4326"\s*\]/i.test(raw.prjText || "");
+    const prjForNoGeom = inspection.prjInfo.isWgs84 && prjHasEpsg4326 ? raw.prjText : WGS84_PRJ;
     const prjForBaseline = raw.prjText || WGS84_PRJ;
     const xmlContent = raw.comp.shpXml ? await raw.comp.shpXml.entry.async("uint8array") : null;
 
